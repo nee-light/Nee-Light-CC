@@ -1,0 +1,26 @@
+{
+  "format": "NEE-DISCOVERY-CONFIG-1",
+  "sources": {
+    "production": [],
+    "test": []
+  },
+  "trusted_keys": {},
+  "bootstrap": {
+    "test": {
+      "chain_id": "nee-test-262e31588fa9f6c0",
+      "core_public_key": "f50d8b29d9eee7c61ddf9d3acbd864e4ee2e83524102367858652bb9db317a1f",
+      "genesis_hash": "bf190babe2012848491d266ec0b0f3aef63b83249aa64545f126d2517eddadd9",
+      "endpoints": [
+        "https://neelightchain.2jp.org/test"
+      ]
+    },
+    "production": {
+      "chain_id": "nee-production-312b77802a6d4c06",
+      "core_public_key": "4d2147820107ae5dc9de721daa31f1c4776e341194a5908c0446ec2322c32f23",
+      "genesis_hash": "54d34daea399de57972882a2d4510409e51023dfa035e17c47a15d798f8cdfbe",
+      "endpoints": [
+        "https://neelightchain.2jp.org/main"
+      ]
+    }
+  }
+}

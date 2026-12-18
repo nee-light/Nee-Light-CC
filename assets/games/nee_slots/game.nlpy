@@ -1,0 +1,105 @@
+# NEE Slots: editable NLVM-1 game program, not a Core implementation.
+def init(ctx):
+    return {'bonus_remaining': 0, 'cherry': False, 'misses': 0, 'interval': 4}
+
+def quote(ctx):
+    lines = ctx['data'].get('lines')
+    ensure(ctx['action'] == 'spin' and lines in [1, 2, 3], 'SLOT_LINES_INVALID')
+    ensure(len(ctx['data']) == 1, 'INVALID_FIELDS')
+    bonus = ctx['state']['bonus_remaining']
+    rules = ctx['rules']
+    return {'bet': lines * ctx['scale'], 'maximum': lines * rules['maximum_line'] * (rules['bonus_multiplier'] if bonus > 0 else 1) * ctx['scale'], 'interval': ctx['state']['interval']}
+
+def grid(stops, rules):
+    board = []
+    for row in range(3):
+        symbols = []
+        for col in range(3):
+            reel = rules['reels'][col]
+            symbols.append(reel[(stops[col] + row - 1) % len(reel)])
+        board.append(symbols)
+    return board
+
+def evaluate(board, lines, bonus, rules):
+    board = copy(board)
+    wins = []
+    wild = []
+    pay = 0
+    extra = 0
+    for row in rules['lines'][lines - 1]:
+        a = board[row][0]
+        b = board[row][1]
+        c = board[row][2]
+        if c == rules['wild_symbol'] and a == b and a not in rules['wild_excluded']:
+            c = a
+            board[row][2] = a
+            wild.append(row)
+        symbol = None
+        base = 0
+        turns = 0
+        if a == b and b == c and a in rules['pay']:
+            symbol = a
+            base = rules['pay'][a]
+            if a == rules['bonus_symbol']:
+                turns = rules['bonus_three']
+        elif (a == b and a == rules['bonus_symbol']) or (b == c and b == rules['bonus_symbol']):
+            symbol = 'niiko2'
+            base = rules['bonus_two_pay']
+            turns = rules['bonus_two']
+        if base > 0:
+            value = base * (rules['bonus_multiplier'] if bonus else 1)
+            pay = pay + value
+            extra = extra + turns
+            wins.append({'row': row, 'symbol': symbol, 'amount': value, 'bonus': turns})
+    return {'grid': board, 'wins': wins, 'payout_neeco': pay, 'bonus_added': extra, 'wild_rows': wild}
+
+def play(ctx):
+    rules = ctx['rules']
+    state = ctx['state']
+    lines = ctx['data']['lines']
+    stops = []
+    for reel in rules['reels']:
+        stops.append(rand(len(reel)))
+    raw = grid(stops, rules)
+    first = copy(raw)
+    result = evaluate(raw, lines, state['bonus_remaining'] > 0, rules)
+    respun = None
+    if state['cherry'] and not result['wins']:
+        # A paying pair on an active row can rescue one entire reel.
+        # Choose only real strip stops that complete that pair, never a miss.
+        for col in range(3):
+            for row in rules['lines'][lines - 1]:
+                pair = []
+                for other in range(3):
+                    if other != col:
+                        pair.append(raw[row][other])
+                target = pair[0]
+                if target == pair[1] and target in rules['pay']:
+                    options = []
+                    reel = rules['reels'][col]
+                    for stop in range(len(reel)):
+                        if reel[(stop + row - 1) % len(reel)] == target:
+                            options.append(stop)
+                    if options:
+                        stops[col] = options[rand(len(options))]
+                        raw = grid(stops, rules)
+                        result = evaluate(raw, lines, state['bonus_remaining'] > 0, rules)
+                        respun = col
+                        break
+            if respun is not None:
+                break
+    cherry = False
+    for row in raw:
+        if row[0] == rules['cherry_symbol']:
+            cherry = True
+    remaining = min(rules['bonus_cap'], max(0, state['bonus_remaining'] - 1) + result['bonus_added'])
+    interval = 7 if respun is not None and result['wild_rows'] else 6 if respun is not None else 5 if result['wild_rows'] else 4
+    result['initial_grid'] = first
+    result['raw_grid'] = raw
+    result['stops'] = stops
+    result['respun_reel'] = respun
+    result['cherry'] = cherry
+    result['bonus_before'] = state['bonus_remaining']
+    result['bonus_remaining'] = remaining
+    misses = 0 if result['payout_neeco'] > 0 else state['misses'] + 1
+    return {'state': {'bonus_remaining': remaining, 'cherry': cherry, 'misses': misses, 'interval': interval}, 'payout': result['payout_neeco'] * ctx['scale'], 'result': result}

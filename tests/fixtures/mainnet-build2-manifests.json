@@ -1,0 +1,143 @@
+{
+  "2": {
+    "body": {
+      "app_id": "2",
+      "contract_hash": "7b2a2403880d05b6d6c271185d27c4e1b5e302ee7d345c1de6afed4d330b5911",
+      "expires_at": 1799513215,
+      "files_sha256": "f189c857f3d2878dd64c5c1dfc48210cc0c3e39df6a92c874c4b141b538881a9",
+      "min_client": "0.8.6",
+      "min_client_build": 8,
+      "module_hash": "7224f7f9676915e617fe9755626a8bcc933a7fbecb271544e868d975b3228270",
+      "runtime": "nee-python-widget-1",
+      "schema": 1,
+      "serial": 1795625215366,
+      "sha256": "39266e747dcf392ed22dd480de180a7af327107e271b7a1978ab195a30618f79",
+      "shared_assets": "0.8.1",
+      "size": 30980884,
+      "url": "https://2jp.org/_nee-light-chain/app/g02/1.0.6.zip",
+      "version": "1.0.6"
+    },
+    "key_id": "kumatoss-01",
+    "signature": "46194d892177b0a2ec407e639f84435d581412b62182af77aeb9d19e60cd3a196bef3ac5cd839bebe60fb865e947d034ecd528c01eeb0a3261a44a2b6382b50b"
+  },
+  "3": {
+    "body": {
+      "app_id": "3",
+      "expires_at": 1803384589,
+      "files_sha256": "2df542e0abe662815b7f2974fef995c6d36a72786074cabb4c23a8377db5a8e8",
+      "min_client": "0.8.5",
+      "min_client_build": 12,
+      "module_hash": "ed881eadc5127c875feb0a67809cd6565c6da1fde7f007bd37ca453256a1c96d",
+      "runtime": "nee-python-widget-1",
+      "schema": 1,
+      "serial": 1795608589394,
+      "sha256": "c430ae68dad93c96967b36d68b2de3945de619a2dc177f7794744c9de8f9063f",
+      "shared_assets": "0.8.1",
+      "size": 23388933,
+      "url": "https://2jp.org/_nee-light-chain/app/g03/1.0.2.zip",
+      "version": "1.0.2"
+    },
+    "key_id": "wildingdog-01",
+    "signature": "212f8b1261aa3cae5a1d2ea3446caa01d4bc3d6bc4ad6136e901f62b53a0f611bbc8ed44653522b901ca4fe03d9aa36392a0f545e4638ad94ab4dcef6f579f05"
+  },
+  "4": {
+    "body": {
+      "app_id": "4",
+      "expires_at": 1803384590,
+      "files_sha256": "16a9777b945a4a4edacc21748e290bca54ccdba5f2c475a78b2d9349e181ffaf",
+      "min_client": "0.8.5",
+      "min_client_build": 12,
+      "module_hash": "c3d312d95a6e467e557fadc0b0bb0486bb197659f933fb80085fef4c06cfad81",
+      "runtime": "nee-python-widget-1",
+      "schema": 1,
+      "serial": 1795608590061,
+      "sha256": "71db1ea666da967477dc803d2fbb8447229db5c7442a721cee27c634f68aaf1e",
+      "shared_assets": "0.8.1",
+      "size": 61639449,
+      "url": "https://2jp.org/_nee-light-chain/app/g04/1.0.2.zip",
+      "version": "1.0.2"
+    },
+    "key_id": "g04-01",
+    "signature": "a024f3dcc3bda06db152ff79254aa20d9aad1c76799b5f310b1587068becf00451c6a82db0cd67c5472f33930236311212e7ced19e4d0d45b018124f8fbe3d03"
+  },
+  "5": {
+    "body": {
+      "app_id": "5",
+      "expires_at": 1803464600,
+      "files_sha256": "9b381fe726187050fa2832820049e584c68eaef98a05dba0ef8f6af819af7084",
+      "min_client": "0.8.6",
+      "min_client_build": 12,
+      "module_hash": "56d19b9475c7328b34d71c11bb80a7fd4461751bc424ca1a05794b1a35265bbf",
+      "runtime": "nee-python-widget-1",
+      "schema": 1,
+      "serial": 1795688600141,
+      "sha256": "1c9cdff709308736edaaa43ccafa2a80bbe42790eb2c2788a7c88ddde5e70511",
+      "shared_assets": "0.8.1",
+      "size": 3087518,
+      "url": "https://2jp.org/_nee-light-chain/app/g05/1.0.0.zip",
+      "version": "1.0.0"
+    },
+    "key_id": "g05-01",
+    "signature": "8daa785eed1c10dbda35a90d8673440c7689f009069f214820dda59867a7c01c861280e36dc16cd374c8f0a6292c0b65851bdd09dc58618175783024567bde06"
+  },
+  "6": {
+    "body": {
+      "app_id": "6",
+      "expires_at": 1804575090,
+      "files_sha256": "9d1836a668cf8d705dd43c335336ec80ac637436479b7e7dc8cff3e406f340d8",
+      "min_client": "0.8.7",
+      "min_client_build": 14,
+      "module_hash": "38e53375ac60ca712d01dfc7a806a2b6d482e175bbf324c10647bd21a8011ab9",
+      "runtime": "nee-python-widget-1",
+      "schema": 1,
+      "serial": 1796799090079,
+      "sha256": "6517379360805fa567e89f0e4e39ebab2c7659737c294383ecee8920a22a7739",
+      "shared_assets": "0.8.1",
+      "size": 48619785,
+      "url": "https://2jp.org/_nee-light-chain/app/g06/1.0.1.zip",
+      "version": "1.0.1"
+    },
+    "key_id": "g06-01",
+    "signature": "fb8fedaca96adf20cbbcef3e0c7b74a7137b93f9b1e2f53a4cd823f5dc0ecb96dcd9b43a82327ca0a028b587a3a15fbda04068c048ebb63ae825df3fc92aae01"
+  },
+  "7": {
+    "body": {
+      "app_id": "7",
+      "expires_at": 1804394637,
+      "files_sha256": "10597fd5dc7bfce9e4f33ccbb8642d8f88d270ec5cc89ef2cca864909b241d26",
+      "min_client": "0.8.8",
+      "min_client_build": 6,
+      "module_hash": "1ef74f87afcfd90563d9b5e22b6ff50fbfe316527046ff82746ffa9d85dc5617",
+      "runtime": "nee-python-widget-1",
+      "schema": 1,
+      "serial": 1796618637441,
+      "sha256": "82fea7ae260f4a271a45ffb918e11cde657a41ff3a3897c8e753cc5aa542af0e",
+      "shared_assets": "0.8.1",
+      "size": 45089858,
+      "url": "https://2jp.org/_nee-light-chain/app/g07/1.0.0.zip",
+      "version": "1.0.0"
+    },
+    "key_id": "g07-01",
+    "signature": "56cc885f0c91ccab5ba85731c8605bdf52453d10c7ab99385293a8fafb5e7f41b9e3cd2985c37854029c8e2459419f29d828fd02e74f73ddbd626d08d79c6105"
+  },
+  "8": {
+    "body": {
+      "app_id": "8",
+      "expires_at": 1804981461,
+      "files_sha256": "19c38408fe2774adc999c32e2e53af202e5a8a19f6fd9dcb4a6175698523bf35",
+      "min_client": "0.8.8",
+      "min_client_build": 8,
+      "module_hash": "9001b133ef20371134c9ef5589dc530919cf573653a864ef84fd25b522687cbe",
+      "runtime": "nee-python-widget-1",
+      "schema": 1,
+      "serial": 1797205461418,
+      "sha256": "43512f9a66bfadfc98f300ad6a611b899d6a920a1aba3d55992eb8baf0903773",
+      "shared_assets": "0.8.1",
+      "size": 110918126,
+      "url": "https://2jp.org/_nee-light-chain/app/g08/1.0.3.zip",
+      "version": "1.0.3"
+    },
+    "key_id": "g08-01",
+    "signature": "8eda05198139cedd74c5d2f0bf6c307dfdc2a18b2eb3837ae6ffcf2b961912a3c416f5ed69fb56b19e7aa5b92dab7edf6dc4be01bd7c568c2c45134901131704"
+  }
+}

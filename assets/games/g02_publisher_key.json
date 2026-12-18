@@ -1,0 +1,12 @@
+{
+  "app_id": "2",
+  "runtimes": {
+    "nee-python-widget-1": {
+      "kumatoss-01": "e0668e2adcd47751d55783b01c8fe2338f3dabf83585e9afda1d200ae57fa74d",
+      "kuma-local-test-1": "e0668e2adcd47751d55783b01c8fe2338f3dabf83585e9afda1d200ae57fa74d"
+    },
+    "nee-blank-1": {
+      "kuma-preview-test-1": "d93071c59382e259a29e99a41ec588c69865e56b1251c1e849d78b65a624b5c5"
+    }
+  }
+}

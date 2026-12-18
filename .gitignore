@@ -1,0 +1,57 @@
+# Python and local test runs
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+/htmlcov/
+
+# Windows builds and local distribution packages
+/build/
+/dist/
+/*.spec
+/*.exe
+/*.zip
+/*.pyz
+
+# Local output.
+/docs/qa-*/
+/docs/**/*.toc
+/docs/**/*.log
+/*.log
+.DS_Store
+Thumbs.db
+
+# Wallet data and offline recovery keys
+*.dpapi
+*.polwallet
+*.solwallet
+*.nlck
+*.polkey
+*.solkey
+*.nlckey
+
+# User settings, runtime data and release work files
+.env
+.env.*
+*.key
+*.pfx
+*.p12
+*.pem
+*.db
+*.sqlite*
+*.log
+/log/
+/dat/
+/nee-light-data/
+/app/
+/settings.json
+/pending.json
+/.vscode/
+/.idea/
+/*.json
+*.neelink
+/output/

@@ -1,0 +1,198 @@
+{
+  "runtime": "nlvm-1",
+  "version": "0.7.7",
+  "actions": [
+    "spin"
+  ],
+  "program": "# NEE Slots: editable NLVM-1 game program, not a Core implementation.\ndef init(ctx):\n    return {'bonus_remaining': 0, 'cherry': False, 'misses': 0, 'interval': 4}\n\ndef quote(ctx):\n    lines = ctx['data'].get('lines')\n    ensure(ctx['action'] == 'spin' and lines in [1, 2, 3], 'SLOT_LINES_INVALID')\n    ensure(len(ctx['data']) == 1, 'INVALID_FIELDS')\n    bonus = ctx['state']['bonus_remaining']\n    rules = ctx['rules']\n    return {'bet': lines * ctx['scale'], 'maximum': lines * rules['maximum_line'] * (rules['bonus_multiplier'] if bonus > 0 else 1) * ctx['scale'], 'interval': ctx['state']['interval']}\n\ndef grid(stops, rules):\n    board = []\n    for row in range(3):\n        symbols = []\n        for col in range(3):\n            reel = rules['reels'][col]\n            symbols.append(reel[(stops[col] + row - 1) % len(reel)])\n        board.append(symbols)\n    return board\n\ndef evaluate(board, lines, bonus, rules):\n    board = copy(board)\n    wins = []\n    wild = []\n    pay = 0\n    extra = 0\n    for row in rules['lines'][lines - 1]:\n        a = board[row][0]\n        b = board[row][1]\n        c = board[row][2]\n        if c == rules['wild_symbol'] and a == b and a not in rules['wild_excluded']:\n            c = a\n            board[row][2] = a\n            wild.append(row)\n        symbol = None\n        base = 0\n        turns = 0\n        if a == b and b == c and a in rules['pay']:\n            symbol = a\n            base = rules['pay'][a]\n            if a == rules['bonus_symbol']:\n                turns = rules['bonus_three']\n        elif (a == b and a == rules['bonus_symbol']) or (b == c and b == rules['bonus_symbol']):\n            symbol = 'niiko2'\n            base = rules['bonus_two_pay']\n            turns = rules['bonus_two']\n        if base > 0:\n            value = base * (rules['bonus_multiplier'] if bonus else 1)\n            pay = pay + value\n            extra = extra + turns\n            wins.append({'row': row, 'symbol': symbol, 'amount': value, 'bonus': turns})\n    return {'grid': board, 'wins': wins, 'payout_neeco': pay, 'bonus_added': extra, 'wild_rows': wild}\n\ndef play(ctx):\n    rules = ctx['rules']\n    state = ctx['state']\n    lines = ctx['data']['lines']\n    stops = []\n    for reel in rules['reels']:\n        stops.append(rand(len(reel)))\n    raw = grid(stops, rules)\n    first = copy(raw)\n    result = evaluate(raw, lines, state['bonus_remaining'] > 0, rules)\n    respun = None\n    if state['cherry'] and not result['wins']:\n        # A paying pair on an active row can rescue one entire reel.\n        # Choose only real strip stops that complete that pair, never a miss.\n        for col in range(3):\n            for row in rules['lines'][lines - 1]:\n                pair = []\n                for other in range(3):\n                    if other != col:\n                        pair.append(raw[row][other])\n                target = pair[0]\n                if target == pair[1] and target in rules['pay']:\n                    options = []\n                    reel = rules['reels'][col]\n                    for stop in range(len(reel)):\n                        if reel[(stop + row - 1) % len(reel)] == target:\n                            options.append(stop)\n                    if options:\n                        stops[col] = options[rand(len(options))]\n                        raw = grid(stops, rules)\n                        result = evaluate(raw, lines, state['bonus_remaining'] > 0, rules)\n                        respun = col\n                        break\n            if respun is not None:\n                break\n    cherry = False\n    for row in raw:\n        if row[0] == rules['cherry_symbol']:\n            cherry = True\n    remaining = min(rules['bonus_cap'], max(0, state['bonus_remaining'] - 1) + result['bonus_added'])\n    interval = 7 if respun is not None and result['wild_rows'] else 6 if respun is not None else 5 if result['wild_rows'] else 4\n    result['initial_grid'] = first\n    result['raw_grid'] = raw\n    result['stops'] = stops\n    result['respun_reel'] = respun\n    result['cherry'] = cherry\n    result['bonus_before'] = state['bonus_remaining']\n    result['bonus_remaining'] = remaining\n    misses = 0 if result['payout_neeco'] > 0 else state['misses'] + 1\n    return {'state': {'bonus_remaining': remaining, 'cherry': cherry, 'misses': misses, 'interval': interval}, 'payout': result['payout_neeco'] * ctx['scale'], 'result': result}\n",
+  "rules": {
+    "reels": [
+      [
+        "pig",
+        "bell",
+        "watermelon",
+        "niiko",
+        "chicken",
+        "cherry",
+        "watermelon",
+        "penguin",
+        "rabbit",
+        "niiko",
+        "bell",
+        "cherry",
+        "pig",
+        "seven",
+        "watermelon",
+        "niiko",
+        "chicken",
+        "bell",
+        "cherry",
+        "watermelon",
+        "rabbit",
+        "penguin",
+        "niiko",
+        "watermelon",
+        "cherry",
+        "bell"
+      ],
+      [
+        "watermelon",
+        "niiko",
+        "pig",
+        "bell",
+        "penguin",
+        "niiko",
+        "chicken",
+        "watermelon",
+        "seven",
+        "bell",
+        "rabbit",
+        "niiko",
+        "watermelon",
+        "penguin",
+        "pig",
+        "bell",
+        "niiko",
+        "watermelon",
+        "chicken",
+        "bell",
+        "niiko",
+        "watermelon",
+        "rabbit",
+        "bell",
+        "niiko",
+        "watermelon"
+      ],
+      [
+        "coin",
+        "watermelon",
+        "niiko",
+        "bell",
+        "pig",
+        "penguin",
+        "coin",
+        "watermelon",
+        "chicken",
+        "niiko",
+        "seven",
+        "bell",
+        "rabbit",
+        "coin",
+        "watermelon",
+        "niiko",
+        "pig",
+        "bell",
+        "penguin",
+        "coin",
+        "chicken",
+        "watermelon",
+        "niiko",
+        "bell",
+        "rabbit",
+        "watermelon"
+      ]
+    ],
+    "lines": [
+      [
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2
+      ]
+    ],
+    "pay": {
+      "seven": 60,
+      "penguin": 40,
+      "bell": 20,
+      "watermelon": 10,
+      "niiko": 10
+    },
+    "maximum_line": 60,
+    "bonus_symbol": "niiko",
+    "bonus_two_pay": 5,
+    "bonus_two": 5,
+    "bonus_three": 10,
+    "bonus_cap": 10,
+    "bonus_multiplier": 2,
+    "wild_symbol": "coin",
+    "wild_excluded": [
+      "seven",
+      "coin",
+      "cherry"
+    ],
+    "cherry_symbol": "cherry",
+    "cherry_rescue": "matching_pair_guaranteed"
+  },
+  "limits": {
+    "deposit_neeco": 2100,
+    "reward_neeco": 2100,
+    "spent_neeco": 2100,
+    "bet_neeco": 3,
+    "payout_neeco": 360
+  },
+  "display": {
+    "name": "NEE Slots",
+    "symbols": [
+      "seven",
+      "penguin",
+      "bell",
+      "watermelon",
+      "niiko",
+      "coin",
+      "cherry",
+      "pig",
+      "chicken",
+      "rabbit"
+    ],
+    "losing_symbols": [
+      "pig",
+      "chicken",
+      "rabbit"
+    ],
+    "paytable": [
+      {
+        "symbol": "seven",
+        "count": 3,
+        "payout": 60,
+        "bonus": 0
+      },
+      {
+        "symbol": "penguin",
+        "count": 3,
+        "payout": 40,
+        "bonus": 0
+      },
+      {
+        "symbol": "bell",
+        "count": 3,
+        "payout": 20,
+        "bonus": 0
+      },
+      {
+        "symbol": "watermelon",
+        "count": 3,
+        "payout": 10,
+        "bonus": 0
+      },
+      {
+        "symbol": "niiko",
+        "count": 3,
+        "payout": 10,
+        "bonus": 10
+      },
+      {
+        "symbol": "niiko",
+        "count": 2,
+        "adjacent": true,
+        "payout": 5,
+        "bonus": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "app_id": "3",
+  "runtimes": {
+    "nee-python-widget-1": {
+      "wildingdog-01": "4f1d4bcf2a356304412f38956346f3bceef2ba4bc4d3506d2b0739242618166b",
+      "wildingdog-test-01": "4f1d4bcf2a356304412f38956346f3bceef2ba4bc4d3506d2b0739242618166b"
+    }
+  }
+}

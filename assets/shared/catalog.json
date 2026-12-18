@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "neeko": {
+    "neeko_002": {
+      "filename": "neeko_002_anxious.png",
+      "label_ja": "不安",
+      "width": 800,
+      "height": 800,
+      "sha256": "498a767c3aa8b673c2645bca9db7776ebaa10159df9088aa032b09486a568e4d",
+      "original_client_path": "assets/art/niiko/anxious.png"
+    },
+    "neeko_003": {
+      "filename": "neeko_003_happy.png",
+      "label_ja": "うれしい",
+      "width": 800,
+      "height": 800,
+      "sha256": "dacf679cac95ae09d680cf3a3d46bbe3b2d4fd6aead0097bb72522726c47a319",
+      "original_client_path": "assets/art/niiko/happy.png"
+    },
+    "neeko_004": {
+      "filename": "neeko_004_cheer.png",
+      "label_ja": "応援",
+      "width": 800,
+      "height": 800,
+      "sha256": "d41cebf6bfac5e4376990a5cc12559366c94ee3926bc1befe7e806bac8e1641f",
+      "original_client_path": "assets/art/niiko/cheer.png"
+    },
+    "neeko_005": {
+      "filename": "neeko_005_surprised.png",
+      "label_ja": "驚き",
+      "width": 800,
+      "height": 800,
+      "sha256": "75d1d0a167f5fb8a76cae1219a9a2a65fcebcf773ccdb170f68d4bcfd26a8ed9",
+      "original_client_path": "assets/art/niiko/surprised.png"
+    },
+    "neeko_006": {
+      "filename": "neeko_006_expectant.png",
+      "label_ja": "期待",
+      "width": 800,
+      "height": 800,
+      "sha256": "a08b91a4f7596c160a8e6c7613da6e8313ee0b03816115272946b2bc9e0aa9f1",
+      "original_client_path": "assets/art/niiko/expectant.png"
+    },
+    "neeko_007": {
+      "filename": "neeko_007_receive_neeco.png",
+      "label_ja": "NEECO受取り",
+      "width": 800,
+      "height": 533,
+      "sha256": "3264f7b19631c7f88b2613eeb126475b140531ea8b3af25f9595b7550ed103bb",
+      "original_client_path": "assets/art/niiko/receiving-neeco.png"
+    },
+    "neeko_008": {
+      "filename": "neeko_008_reception_large.png",
+      "label_ja": "受付・案内（大）",
+      "width": 731,
+      "height": 800,
+      "sha256": "582c72949abd4eb8c68715576feaa65cb0770e8000c66e152ebd8c067c30ad99",
+      "original_client_path": "assets/art/reception-original.png"
+    },
+    "neeko_009": {
+      "filename": "neeko_009_reception_small.png",
+      "label_ja": "受付・案内（小サイズ）",
+      "width": 640,
+      "height": 700,
+      "sha256": "28f14632fde9eb788af28fd501094c2ca9a349b01fe84840c47a901f4b20e34c",
+      "original_client_path": "assets/art/reception.png"
+    },
+    "neeko_010": {
+      "filename": "neeko_010_coin_eyes.png",
+      "label_ja": "ゲーム案内・目がコイン",
+      "width": 640,
+      "height": 700,
+      "sha256": "e600b6f79250674763bd419f7398d2d0927adf594a754635ccde8b471f6f425d",
+      "original_client_path": "assets/art/slot.png"
+    },
+    "neeko_011": {
+      "filename": "neeko_011_receive.png",
+      "label_ja": "受取",
+      "width": 800,
+      "height": 800,
+      "sha256": "cac22c6f13290482771d332396daa00ef87d85be1d7fedc478f5fc8523f6033c",
+      "original_client_path": "assets/art/history/01_receive.png"
+    },
+    "neeko_012": {
+      "filename": "neeko_012_exchange_accepted.png",
+      "label_ja": "交換受付",
+      "width": 800,
+      "height": 800,
+      "sha256": "0e445957bfda915ebabc8665354e7ee19599358371d42cd181bb707539adde79",
+      "original_client_path": "assets/art/history/02_exchange_accepted.png"
+    },
+    "neeko_013": {
+      "filename": "neeko_013_exchange_received.png",
+      "label_ja": "交換受領",
+      "width": 800,
+      "height": 800,
+      "sha256": "248ee82528cb83027d3e3411f168628ede425e75e65964725256765dd08eea0f",
+      "original_client_path": "assets/art/history/03_exchange_received.png"
+    },
+    "neeko_014": {
+      "filename": "neeko_014_exchange_cancelled.png",
+      "label_ja": "交換取消",
+      "width": 800,
+      "height": 800,
+      "sha256": "60acdf881225c33d9ea6740a807195eccd2b714002a1b52e8628a5ae837be4a2",
+      "original_client_path": "assets/art/history/04_exchange_cancelled.png"
+    },
+    "neeko_015": {
+      "filename": "neeko_015_fee_reserved.png",
+      "label_ja": "手数料予約",
+      "width": 800,
+      "height": 800,
+      "sha256": "d2649b246c2fa61d5d58ab431dfad7bfce83943749f7d35bc93668b9df1a57e9",
+      "original_client_path": "assets/art/history/05_fee_reserved.png"
+    },
+    "neeko_016": {
+      "filename": "neeko_016_reward.png",
+      "label_ja": "報酬",
+      "width": 800,
+      "height": 800,
+      "sha256": "49aca48305b82c6fe5e5ef52898a38d53ac30c62a8b57881660c5baa77e6c5da",
+      "original_client_path": "assets/art/history/06_reward.png"
+    },
+    "neeko_017": {
+      "filename": "neeko_017_refund.png",
+      "label_ja": "返却",
+      "width": 800,
+      "height": 800,
+      "sha256": "d3049c0e9b2a69a737036aa7e1edb10f991d09d9c9b51ed4b0f2a03249c3c2fa",
+      "original_client_path": "assets/art/history/07_refund.png"
+    },
+    "neeko_018": {
+      "filename": "neeko_018_send.png",
+      "label_ja": "送付",
+      "width": 800,
+      "height": 800,
+      "sha256": "dbc6ff5df1a3b8a94b322072eb1df2b146ef526acd0fd24c71915846b39a6d28",
+      "original_client_path": "assets/art/history/08_send.png"
+    },
+    "neeko_019": {
+      "filename": "neeko_019_fee_paid.png",
+      "label_ja": "手数料支払",
+      "width": 800,
+      "height": 800,
+      "sha256": "acb219010aac427708cad229cc1885d0a1c06cd8c1e272a2981a02420cf6a0c5",
+      "original_client_path": "assets/art/history/09_fee_paid.png"
+    },
+    "neeko_020": {
+      "filename": "neeko_020_record.png",
+      "label_ja": "記録",
+      "width": 800,
+      "height": 800,
+      "sha256": "f315018e095b3727e13e2bf981c5a42c7d8f30ade0343ebbd6c99b391bef8d44",
+      "original_client_path": "assets/art/history/10_record.png"
+    },
+    "neeko_021": {
+      "filename": "neeko_021_startup_10th.png",
+      "label_ja": "10周年起動画面",
+      "width": 1672,
+      "height": 941,
+      "sha256": "01fec0ff4261e92c5cca07f7291419296a71a4bd5a0c3a6c17c32f2c4dfb4877",
+      "original_client_path": "assets/art/startup-10th-year.png"
+    }
+  },
+  "se": {
+    "SE_001": {
+      "filename": "SE_001_lever.wav",
+      "sha256": "aaaf32ef4634b25b9c5da27eb1c9ed9a2028f63390024e998a70988722d1ab02",
+      "frames": 52800
+    },
+    "SE_002": {
+      "filename": "SE_002_pi.wav",
+      "sha256": "e0d4e19ab6b7221b4154af72c3c96b7a13d0e512a1387f7c305f37af6cbe7ceb",
+      "frames": 40000
+    },
+    "SE_003": {
+      "filename": "SE_003_pipi.wav",
+      "sha256": "87d8b82026f8c8f8043d36aa866ed78a60d44f093e1a4b5e599284187ab0b5c4",
+      "frames": 42400
+    },
+    "SE_004": {
+      "filename": "SE_004_pipipi.wav",
+      "sha256": "bb6fe856211f815850121935932df01702521e99d376bdfe4f588f16efb6013a",
+      "frames": 45600
+    },
+    "SE_005": {
+      "filename": "SE_005_pilororon.wav",
+      "sha256": "725b8d5907dfe0a8b98f9cb45e29d3b128bafaec3feb06013bbe3f518b8a3aa4",
+      "frames": 74560
+    },
+    "SE_006": {
+      "filename": "SE_006_bonus2.wav",
+      "sha256": "0d49bc640a4fa1e9cf8892c3d298fc59ccacb60cf05dcf4498c2c166bac7b440",
+      "frames": 95530
+    },
+    "SE_007": {
+      "filename": "SE_007_fanfare1.wav",
+      "sha256": "b1bee1612240777aff2fd175ffc2103ace6e06a829b80d0335a4b8503fa5883d",
+      "frames": 92160
+    },
+    "SE_008": {
+      "filename": "SE_008_ng.wav",
+      "sha256": "a285f91fa5150b939da4f19c405ca228ee6c968df0274e29afc52ab5aecc5ace",
+      "frames": 51200
+    },
+    "SE_009": {
+      "filename": "SE_009_at_hit.wav",
+      "sha256": "b5625af3f84e46919f0b4a4732591684b16bbc5544f88f2a2135788331854740",
+      "frames": 46934
+    },
+    "SE_010": {
+      "filename": "SE_010_at_coin.wav",
+      "sha256": "846e539d54fe67a752a4a15f6f224816690b510264807be65980f05e92b97bbd",
+      "frames": 48000
+    },
+    "SE_011": {
+      "filename": "SE_011_bonus1.wav",
+      "sha256": "3b996c1c2e1e89d1f9c9954dc9d372f5f4bff82b5b139e2906aa4ce00eddc009",
+      "frames": 81600
+    },
+    "SE_023": {
+      "filename": "SE_023_paper_rustle.wav",
+      "frames": 16000,
+      "sha256": "fe53ed97ec9e0a06694915850850bef290f570a75c069c27903d558260edcce9"
+    },
+    "SE_024": {
+      "filename": "SE_024_opening_pin.wav",
+      "frames": 56459,
+      "sha256": "3c3261d04a2cd4835697ef8dea5239add7841c8fad573e7bbbf64cc4359e956f"
+    },
+    "SE_025": {
+      "filename": "SE_025_message_tick_low.wav",
+      "frames": 2625,
+      "sha256": "041a439aad929c8c14d296b8283683b5471a1a481a61a8de731e001728787881"
+    },
+    "SE_026": {
+      "filename": "SE_026_message_tick_high.wav",
+      "frames": 1706,
+      "sha256": "a79a2fbfaa7c56919fbc6b8fb549a3dfcb767d9140ec7498ba40c1957dc65973"
+    },
+    "SE_027": {
+      "filename": "SE_027_cockpit_alarm.wav",
+      "frames": 40320,
+      "sha256": "45eebc1a5f7687dd58a6a2d49608720b228931b212fa60114dd6ad733ebee3eb"
+    },
+    "SE_028": {
+      "filename": "SE_028_ship_warp.wav",
+      "frames": 40000,
+      "sha256": "f6940fa985560b83f498787f5d6ab223cc4d5aad0eda25d371d4e24f2cea7d36"
+    },
+    "SE_029": {
+      "filename": "SE_029_laser.wav",
+      "frames": 2240,
+      "sha256": "14dbc2bc4eec503b25e9389a764d068b651208bd993c15c4479393060f3eb80d"
+    },
+    "SE_030": {
+      "filename": "SE_030_armor_hit.wav",
+      "frames": 3424,
+      "sha256": "b888994abae5be84a43da38d26583ce80996d0b78c4cbaec28cf92983fd87027"
+    },
+    "SE_031": {
+      "filename": "SE_031_drone_break.wav",
+      "frames": 6944,
+      "sha256": "e465f016f9e5879e0cb50c150dc61bacbc5d8fb21f61972c826efd7bef05d1c3"
+    },
+    "SE_032": {
+      "filename": "SE_032_player_hit.wav",
+      "frames": 7040,
+      "sha256": "89db2f1e3aa9f0acbdd26f734a36dc8942e101cafcba74ee4563b36898d18a23"
+    },
+    "SE_033": {
+      "filename": "SE_033_boss_alert.wav",
+      "frames": 47360,
+      "sha256": "688e020bf407d444935a2813a377e7bf6fa7f72318a4cced10091172cc59178d"
+    },
+    "SE_034": {
+      "filename": "SE_034_boss_break.wav",
+      "frames": 66560,
+      "sha256": "1d41e6afe0cadd7c121fb7b9bb3a70982db25e44df79ca90c1ec2810f3bc7db7"
+    },
+    "SE_035": {
+      "filename": "SE_035_reward_chime.wav",
+      "frames": 23040,
+      "sha256": "f327e34ac61f4be213bc48c87d33e105608fc979359861c9c5bd3094361ad6a8"
+    },
+    "SE_036": {
+      "filename": "SE_036_winner_fanfare.wav",
+      "frames": 143040,
+      "sha256": "451ea94a71b67180e153d20c0f27e76f89795e73d8d2eacd12a4b3781b8ee7fa"
+    },
+    "SE_037": {
+      "filename": "SE_037_bom_launch.wav",
+      "frames": 8320,
+      "sha256": "6f4342ee4912d516643a09052a30fcd673b035693cbbd58069fc6444a2f253cc"
+    },
+    "SE_038": {
+      "filename": "SE_038_bom_blast.wav",
+      "frames": 17280,
+      "sha256": "9b06ba2f838a76ca43350e024a5a945cfd01a5c374df2e2d38ef473ece338de8"
+    }
+  },
+  "retired": {
+    "neeko_001": "neeko_009"
+  },
+  "sources": {
+    "neeko_adopted_sha256": "284815ee1415c121d7c5858d1a76ab2b6db0c21fb285593817132842381cadad",
+    "se_archive_sha256": "d38339a0d19ea76ecc3bb380d1baf05a642a8ec631bed56d9e97318129995823"
+  }
+}
