@@ -92,6 +92,8 @@
   "1.0.0（内蔵）": "1.0.0 (bundled)",
   "ゲーム情報を確認しています。お待ちください。": "Checking game information…",
   "ゲームを起動しています。お待ちください。": "Starting the game…",
+  "ゲームデータを確認しています。しばらくお待ちください。": "Checking game files. Please wait…",
+  "終了処理中…": "Closing…",
   "ゲームを起動しています…": "Starting the game…",
   "スタート！": "Start",
   "ウォレットを開いてください。": "Open a wallet first.",

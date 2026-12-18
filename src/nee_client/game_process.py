@@ -21,6 +21,14 @@ class ProcessGamePage(BlankPage):
         super().__init__(owner,game,package)
         self.return_check=QPushButton(tr('精算を再確認'));self.return_check.setObjectName('native-return-check');self.return_check.clicked.connect(lambda:getattr(self.owner,'retry_game_return',lambda:None)());self.layout().addWidget(self.return_check);self.return_check.hide()
         self.setObjectName('optional-game-process-page');self.closing=False;self.ready=False;self.connection=None;self.buffer=bytearray();self.authenticated=False;self.last_finance=None;self.last_arcade=None;self.last_story=None;self.worker=None
+        from PySide6.QtWidgets import QLabel, QVBoxLayout
+        self.loading = QLabel(tr('ゲームを起動しています。お待ちください。'), self.surface)
+        self.loading.setAlignment(Qt.AlignCenter)
+        self.loading.setStyleSheet('background:#ffffff;color:#18243c;font-size:18px;')
+        QVBoxLayout(self.surface).addWidget(self.loading)
+        self.return_timer = QTimer(self)
+        self.return_timer.setSingleShot(True)
+        self.return_timer.timeout.connect(self.return_to_wallet)
         self.last_blackjack=None
         self.last_quiz=None
         self.last_norkanoid=None
@@ -79,7 +87,7 @@ class ProcessGamePage(BlankPage):
                     self.send({'kind':'init','base':str(self.package['path'].parent.parent),'app_id':str(self.game['app_id']),'hash':self.package['hash'],'sound':{'enabled':self.sound.enabled,'volume':self.sound.volume},'geometry':[geo.x(),geo.y(),max(640,geo.width()),max(480,geo.height())],'language':language, 'environment':self.owner.controller.environment})
                 elif v.get('kind')=='ready' and set(v)=={'kind'}:
                     if self.closing:self.send({'kind':'close'});continue
-                    self.ready=True;self.deadline.stop();self.owner.hide()
+                    self.ready=True;self.deadline.stop();self.loading.hide();self.owner.hide()
                     self.log_startup('game_process_ready')
                     if self.last_finance:self.send({'kind':'finance','value':self.last_finance})
                     if self.last_arcade:self.send({'kind':'arcade','value':self.last_arcade})
@@ -145,7 +153,7 @@ class ProcessGamePage(BlankPage):
                     self.failed(exception=detail.get('exception'), dependency=detail.get('dependency'),
                                 code=detail.get('code') or v.get('code'))
                 elif v.get('kind')=='closed' and set(v)<={'kind','code'}:
-                    if not self.closing:QTimer.singleShot(0,self.owner.end_game)
+                    if not self.closing:self.queue_return()
                 else:raise ValueError('GAME_HOST_MESSAGE')
             require(len(self.buffer)<=MAX_FRAME,'GAME_HOST_MESSAGE')
         except Exception as error:self.failed(**failure_fields(error))
@@ -247,21 +255,30 @@ class ProcessGamePage(BlankPage):
             self.footer.setText(tr('精算を確認しています…'));self.return_check.hide()
     def rules(self):self.send({'kind':'help'})
     def age(self):super().age()
+    def queue_return(self):
+        # A single child exit can report error, disconnect and finished.
+        if not self.closing and not self.return_timer.isActive():
+            self.return_timer.start(0)
+
+    def return_to_wallet(self):
+        if not self.closing and getattr(self.owner, 'game_page', self) is self:
+            self.owner.end_game()
+
     def disconnected(self):
         if not self.closing:
             self.log_startup('game_process_disconnected')
-            QTimer.singleShot(0,self.owner.end_game)
+            self.queue_return()
     def finished(self, exit_code, exit_status):
         self.log_startup('game_process_exit', exit_code=exit_code, code=exit_status.name)
-        if not self.closing:QTimer.singleShot(0,self.owner.end_game)
+        if not self.closing:self.queue_return()
     def failed(self,**fields):
         if self.closing:return
         self.log_startup('game_process_failed', **fields)
         self.footer.setText(tr('ゲームを起動できませんでした。ゲームデータを確認してください。'))
-        QTimer.singleShot(0,self.owner.end_game)
+        self.queue_return()
     def begin_close(self):
         if self.closing:return
-        self.closing=True;self.deadline.stop();self.send({'kind':'close'});self.owner.show();self.owner.raise_()
+        self.closing=True;self.return_timer.stop();self.loading.hide();self.deadline.stop();self.send({'kind':'close'});self.owner.show();self.owner.raise_()
         if not self.authenticated:
             self.server.close();self.process.terminate()
     def stop_audio(self):

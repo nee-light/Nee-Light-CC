@@ -173,6 +173,8 @@ def main():
         from PySide6.QtWidgets import QApplication,QMessageBox
         from nee_client.model import message
         app=QApplication.instance() or QApplication([])
+        from nee_client.appearance import install_light_palette
+        install_light_palette(app)
         QMessageBox.warning(None,'テスト用Client',message(getattr(error,'code','TEST_PROFILE_INVALID')));return 2
     from nee_client.gui import main as run
     return run(ROOT)

@@ -383,12 +383,14 @@ class BlankWindow(GameWindow):
         self.entry_error=code;self.entry_at=0;self.refresh_launch()
     def read_finished(self):
         if self.closing:self.close_timer.start(0);return
-        if self.starting:return
+        if self.starting:
+            self.queue_start()
+            return
         immediate = self.sender() is self.package_worker or (
             self.app_id == '8' and isinstance(self.sender(), BlankEntryWorker)
             and self.sender().song != self.g08_song)
         self.fetch_timer.start(0 if immediate else 15000);self.refresh_launch()
-    def allowed(self):
+    def allowed(self, *, during_start=False):
         c=self.owner.controller
         finance_ok=not (self.package_state.get('latest') or {}).get('contract_hash') or bool(self.availability and (self.availability.get('start_allowed') or self.availability['code'] in ('MAINTENANCE','MAINTENANCE_EXTENDED','START_RESTRICTED') or self.recoverable))
         arcade_ok=self.app_id!='3' or self.recoverable or getattr(self,'arcade_enabled',False) or not self.package_state.get('ready')
@@ -398,12 +400,13 @@ class BlankWindow(GameWindow):
         norkanoid_ok = (self.app_id != '7' or not self.package_state.get('ready')
                         or self.recoverable or self.norkanoid_enabled)
         g08_ok = self.app_id != '8' or self.recoverable or self.g08_enabled or not self.package_state.get('ready')
-        return bool((self.app_id!="9" or self.g09_enabled or self.recoverable or not self.package_state.get("ready")) and g08_ok and norkanoid_ok and quiz_ok and blackjack_ok and arcade_ok and finance_ok and not self.closing and not self.starting and not self.package_busy and preview(self.app_id,c.environment) and c.wallet and not self.entry_error and self.entry_at and time.monotonic()-self.entry_at<35 and not c.foreground_busy() and c.pending is None and (not c.has_pending_activity() or self.recoverable) and not (self.package_worker and self.package_worker.isRunning()))
+        return bool((self.app_id!="9" or self.g09_enabled or self.recoverable or not self.package_state.get("ready")) and g08_ok and norkanoid_ok and quiz_ok and blackjack_ok and arcade_ok and finance_ok and not self.closing and (during_start or not self.starting) and not self.package_busy and preview(self.app_id,c.environment) and c.wallet and not self.entry_error and self.entry_at and time.monotonic()-self.entry_at<35 and not c.foreground_busy() and c.pending is None and (not c.has_pending_activity() or self.recoverable) and not (self.package_worker and self.package_worker.isRunning()))
     def refresh_package(self):self.refresh_launch()
     def refresh_launch(self):
         if self.closing:return
         if self.starting:
-            self.launch.setText(tr('ゲームを起動しています…'));self.launch.setEnabled(False);return
+            self.show_starting()
+            return
         if self.package_busy:self.launch.setEnabled(False);return
         p=self.package_state;latest=p.get('latest');self.package_mode=None
         self.versions.setText(tr('現在のバージョン：{0} / 最新バージョン：{1}',p.get('installed') or tr('未導入'),latest['version'] if latest else tr('未確認')))
@@ -454,8 +457,11 @@ class BlankWindow(GameWindow):
             return
         super().start()
 
+    def make_start_worker(self):
+        return GameVerification(self)
+
     def resume_entry_checks(self):
-        self.fetch_timer.start(15000)
+        self.fetch_timer.start(0 if time.monotonic() - self.entry_at >= 35 else 15000)
     def package_complete(self,value=None):
         self.package_busy=False;self.last_package_error=None;self.package_progress_bar.setValue(100);self.package_progress_bar.setFormat(tr('導入完了 100%'))
         if value:self.package_state={'latest':value,'installed':value['version'],'ready':True}
@@ -521,32 +527,80 @@ def rules(owner):
     page=getattr(owner,'game_page',None)
     if page and callable(getattr(page,'rules',None)):return page.rules()
 
+class GameVerification(QThread):
+    """Verify local files without blocking UI delivery or receiving wallet keys."""
+    def __init__(self, window):
+        super().__init__(window)
+        c = window.owner.controller
+        self.root = window.owner.root
+        self.environment = c.environment
+        self.profile = dict(c.settings['networks'][c.environment])
+        self.account = c.wallet.account
+        self.aid = window.app_id
+        self.recover = window.recoverable
+        self.stop = threading.Event()
+        self.package = None
+        self.error_code = 'GAME_PACKAGE_INVALID'
+
+    def matches(self, window):
+        c = window.owner.controller
+        return (not self.stop.is_set() and window.app_id == self.aid
+                and c.environment == self.environment and c.wallet
+                and c.wallet.account == self.account and self.recover == window.recoverable
+                and self.profile == c.settings['networks'][self.environment])
+
+    def run(self):
+        from .diagnosis import event, failure_fields
+        started = time.monotonic()
+        event('game_verification_started', self.aid, startup=True)
+        try:
+            from .game_packages import cleanup
+            require(preview(self.aid, self.environment), 'GAME_PREVIEW_SCOPE')
+            cleanup()
+            if self.stop.is_set():
+                return
+            pinned = None
+            if self.recover:
+                from .package_runtime import journal
+                pin = journal(self.aid, self.profile['chain_id'], self.account,
+                              self.environment).with_name('package.json')
+                if pin.exists():
+                    pinned = read_json(pin)['hash']
+            manager = PreviewPackages(self.root, profile=self.profile, environment=self.environment)
+            package = manager.installed(self.aid, pinned)
+            require(package, 'GAME_PACKAGE_MISSING')
+            latest = manager.state(self.aid)['manifest']
+            require(self.recover or latest and latest['body']['sha256'] == package['hash'],
+                    'GAME_UPDATE_REQUIRED')
+            if not self.stop.is_set():
+                self.package = package
+                event('game_verification_ok', self.aid, startup=True,
+                      elapsed_ms=int((time.monotonic() - started) * 1000))
+        except Exception as error:
+            self.error_code = getattr(error, 'code', 'GAME_PACKAGE_INVALID')
+            event('game_verification_failed', self.aid, startup=True, **failure_fields(error))
+
+
 def start_blank(owner,game):
-    c=owner.controller
-    aid=str(game['app_id'])
-    if owner.game_page:return
-    try:
-        require(preview(aid,c.environment) and c.wallet,'GAME_PREVIEW_SCOPE')
-        from .game_packages import cleanup
-        cleanup()
-        recover=bool(getattr(owner.game_window,'recoverable',False))
-        pinned=None
-        if recover:
-            from .package_runtime import journal
-            pin=journal(aid,c.settings['networks'][c.environment]['chain_id'],c.wallet.account,c.environment).with_name('package.json')
-            if pin.exists():pinned=read_json(pin)['hash']
-        package=PreviewPackages(owner.root,profile=c.settings['networks'][c.environment],environment=c.environment).installed(aid,pinned)
-        require(package,'GAME_PACKAGE_MISSING')
-        manager=PreviewPackages(owner.root,profile=c.settings['networks'][c.environment],environment=c.environment)
-        latest=manager.state(aid)['manifest']
-        require(recover or latest and latest['body']['sha256']==package['hash'],'GAME_UPDATE_REQUIRED')
-    except Exception as error:return owner.information(tr('ゲームデータを確認してください'),getattr(error,'code','GAME_PACKAGE_INVALID'))
+    c = owner.controller
+    aid = str(game['app_id'])
+    window = owner.game_window
+    if owner.game_page or not window or window.launch_phase != 'opening':
+        return
+    worker = window.verify_worker
+    if (not worker or worker.aid != aid or worker.isRunning() or not worker.package
+            or not worker.matches(window)):
+        return
+    package, recover = worker.package, worker.recover
     from .slot_menu import ask_sound,sound_dialog,set_enabled
     from .game_packages import MODULE_RUNTIME,BLANK_RUNTIME
     if package['ui']['runtime'] not in (MODULE_RUNTIME,BLANK_RUNTIME):return owner.information(tr('ゲームデータを更新してください'),'GAME_UPDATE_REQUIRED')
     quiz_entry = (getattr(owner.game_window, 'quiz_entry', None)
                   if package['ui'].get('api') == 'nee-game-host-6' else None)
-    if not ask_sound(owner):return
+    if not ask_sound(owner):
+        return
+    if owner.game_window is not window or window.closing or owner.game_page or not worker.matches(window):
+        return
     try:c.pause_for_game(recovery=recover)
     except Exception:return owner.information(tr('ゲーム'),tr('処理と未確定結果を確認してから開始してください。'))
     if owner.game_window:owner.game_window.accept()

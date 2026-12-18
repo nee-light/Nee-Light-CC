@@ -92,6 +92,8 @@
   "1.0.0（内蔵）": "1.0.0 (incluida)",
   "ゲーム情報を確認しています。お待ちください。": "Comprobando información…",
   "ゲームを起動しています。お待ちください。": "Iniciando el juego…",
+  "ゲームデータを確認しています。しばらくお待ちください。": "Comprobando los archivos del juego. Espera un momento…",
+  "終了処理中…": "Cerrando…",
   "ゲームを起動しています…": "Iniciando el juego…",
   "スタート！": "Empezar",
   "ウォレットを開いてください。": "Abre primero una cartera.",

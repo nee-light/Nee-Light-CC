@@ -1,6 +1,34 @@
-﻿param([ValidateSet('Build','Run','Test')][string]$Action='Build')
+﻿[CmdletBinding()]
+param(
+    [ValidateSet('Build','Run','Test')][string]$Action='Build',
+    [switch]$Sign,
+    [string]$CertificateThumbprint,
+    [string]$TimestampUrl='http://time.certum.pl'
+)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+if (-not $Sign -and ($PSBoundParameters.ContainsKey('CertificateThumbprint') -or $PSBoundParameters.ContainsKey('TimestampUrl'))) {
+    throw 'Certificate options require -Sign.'
+}
+if ($Sign) {
+    if ($Action -ne 'Build') { throw '-Sign requires -Action Build.' }
+    $thumb = ($CertificateThumbprint -replace '[\s\u200E\u200F]', '').ToUpperInvariant()
+    if ($thumb -notmatch '^[0-9A-F]{40}$') { throw 'Specify a 40-digit certificate thumbprint.' }
+    if ($TimestampUrl -notmatch '^https?://[^\s"]+$') { throw 'Specify a timestamp URL.' }
+    $cert = Get-Item -LiteralPath "Cert:\CurrentUser\My\$thumb" -ErrorAction Stop
+    if (-not $cert.HasPrivateKey -or $cert.NotBefore -gt (Get-Date) -or $cert.NotAfter -lt (Get-Date)) {
+        throw 'Check the signing certificate validity and connect the signing token.'
+    }
+    $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+    $tool = Get-ChildItem -Path "$sdk\*\x64\signtool.exe" -File -ErrorAction SilentlyContinue |
+        Sort-Object -Property { $_.LastWriteTimeUtc } -Descending | Select-Object -First 1 -ExpandProperty FullName
+    if (-not $tool) {
+        $tool = Get-Command signtool.exe -CommandType Application -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty Source
+    }
+    if (-not $tool) { throw 'Install Windows SDK Signing Tools or add signtool.exe to PATH.' }
+    Write-Host "Requested signing certificate: $($cert.Subject)"
+}
 function Checked {
     param([string]$Program,[string[]]$Arguments)
     & $Program @Arguments
@@ -38,6 +66,16 @@ if ($NeeCheck.ExitCode -ne 0) {
     throw "Client executable self-check failed (exit $($NeeCheck.ExitCode)). Log: $NeeCheckLog"
 }
 Checked $NeePython @('tests\check_frozen_restart.py',$NeeExe)
+if ($Sign) {
+    Write-Host 'Signing the tested EXE before packaging...'
+    Checked $tool @('sign','/v','/s','My','/sha1',$thumb,'/fd','SHA256','/tr',$TimestampUrl,'/td','SHA256',$NeeExe)
+    Checked $tool @('verify','/pa','/v','/tw',$NeeExe)
+    $signature = Get-AuthenticodeSignature -LiteralPath $NeeExe
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $thumb -or -not $signature.TimeStamperCertificate) {
+        throw 'Signature, certificate or timestamp verification failed. Packaging stopped.'
+    }
+    Write-Host "Verified signature and timestamp: $thumb"
+}
 $env:PYTHONPATH=(Join-Path $PSScriptRoot 'src')+';'+(Join-Path $PSScriptRoot 'vendor')
 $NeeVersion=Checked $NeePython @('scripts\check_environment.py','version')
 $NeeUpdateZip=Join-Path $PSScriptRoot "dist\NeeLightChainClient_${NeeVersion}_UPDATE.zip"

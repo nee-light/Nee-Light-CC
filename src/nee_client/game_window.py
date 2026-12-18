@@ -26,6 +26,8 @@ class GameWindow(QDialog):
         self.game_start_timer = QTimer(self)
         self.game_start_timer.setSingleShot(True)
         self.game_start_timer.timeout.connect(self.continue_start)
+        self.launch_phase = None
+        self.verify_worker = None
         self.recoverable=False
         self.data_cache={};self.current_year=__import__('datetime').datetime.now(__import__('datetime').timezone(__import__('datetime').timedelta(hours=9))).year
         self.values=dict(game or {'app_id':'1','game_id':'1','name':'NEE Slots','version':'0.7.8'})
@@ -61,6 +63,9 @@ class GameWindow(QDialog):
         self.launch_status=label(tr('ゲーム情報を確認しています。お待ちください。'),13,'#bd6b00',wrap=True,name='game-launch-status');notices.addWidget(self.launch_status);description.addWidget(notice)
         self.package_progress_bar=QProgressBar();self.package_progress_bar.setObjectName('game-download-progress');self.package_progress_bar.setRange(0,100);self.package_progress_bar.hide();description.addWidget(self.package_progress_bar)
         self.launch=button(tr('スタート！'),self.start,True,'game-launch',False);launch_row=row((self.launch,1),(button(tr('閉じる'),self.close,name='game-close'),1));description.addStretch()
+        self.launch.setAutoDefault(False)
+        from PySide6.QtWidgets import QPushButton
+        launch_row.findChild(QPushButton, 'game-close').setAutoDefault(False)
         right=QFrame();right.setObjectName('game-ranking-column');right.setStyleSheet('QFrame#game-ranking-column{border:1px solid #d7e1ef;border-radius:7px;background:white;}');right.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding);ranking=QVBoxLayout(right);ranking.setContentsMargins(12,12,12,12)
         self.panel_heading = label(tr('ランキング TOP21'),17)
         ranking.addWidget(self.panel_heading)
@@ -88,16 +93,18 @@ class GameWindow(QDialog):
         if hasattr(self,'detail_row'):
             from PySide6.QtWidgets import QBoxLayout
             self.detail_row.setDirection(QBoxLayout.LeftToRight)
-    def allowed(self):
+    def allowed(self, *, during_start=False):
         c=self.owner.controller
         supported=(self.app_id=='1' and bool({'nee-slots-v1','nee-slots-v2'} & set(self.values.get('required_features',[])))) or (self.app_id!='1' and self.package_state.get('ready'))
-        return bool((not c.maintenance_state().get('game_start_blocked') or self.recoverable) and not self.starting and self.registry_ok and self.availability and (self.availability.get('start_allowed') or self.recoverable) and __import__('time').monotonic()-self.entry_at<25 and c.environment in ('test', 'production') and c.wallet and self.values.get('enabled',True) and all(c.settings['networks'][c.environment].get(k) for k in ('chain_id','core_public_key','genesis_hash')) and (supported or self.recoverable) and not c.foreground_busy() and c.pending is None and not c.has_pending_activity())
+        return bool((not c.maintenance_state().get('game_start_blocked') or self.recoverable) and (during_start or not self.starting) and self.registry_ok and self.availability and (self.availability.get('start_allowed') or self.recoverable) and __import__('time').monotonic()-self.entry_at<25 and c.environment in ('test', 'production') and c.wallet and self.values.get('enabled',True) and all(c.settings['networks'][c.environment].get(k) for k in ('chain_id','core_public_key','genesis_hash')) and (supported or self.recoverable) and not c.foreground_busy() and c.pending is None and not c.has_pending_activity())
     def refresh_launch(self):
         if self.closing:return
         if self.package_busy:self.launch.setEnabled(False);return
         c=self.owner.controller;text='';color='#bd6b00'
-        if self.starting:text=tr('ゲームを起動しています。お待ちください。')
-        elif c.maintenance_state().get('game_start_blocked'):text=tr('計画バックアップ開始1時間前のため、新規スタートを停止しています。');color='#c33b3b'
+        if self.starting:
+            self.show_starting()
+            return
+        if c.maintenance_state().get('game_start_blocked'):text=tr('計画バックアップ開始1時間前のため、新規スタートを停止しています。');color='#c33b3b'
         elif c.environment not in ('test','production'):text=tr('このネットワークではゲームを開始できません。');color='#c33b3b'
         elif not c.wallet:text=tr('ウォレットを開いてください。');color='#c33b3b'
         elif not all(c.settings['networks'][c.environment].get(k) for k in ('chain_id','core_public_key','genesis_hash')):text=tr('接続先の確認が必要です。ウォレット画面で接続を確認してください。');color='#c33b3b'
@@ -129,6 +136,8 @@ class GameWindow(QDialog):
         if self.recoverable:
             self.package_mode=None;self.launch.setText(tr('未完了プレイの精算を確認'));self.launch.setEnabled(self.allowed())
         if self.app_id=='1':
+            if not self.recoverable:
+                self.launch.setText(tr('スタート！'))
             self.versions.setStyleSheet('color:'+('#23753b' if self.latest_game_version=='1.0.0' else '#657b9d')+';font-size:12px;');self.versions.setText(tr('現在のバージョン：{0} / 最新バージョン：{1}',tr('1.0.0（内蔵）'),self.latest_game_version or tr('未確認')));return
         if self.recoverable:return
         p=self.package_state;latest=p.get('latest');self.package_mode=None
@@ -212,7 +221,9 @@ class GameWindow(QDialog):
         self.refresh_launch()
     def read_finished(self):
         if self.closing:self.close_timer.start(0);return
-        if self.starting:return
+        if self.starting:
+            self.queue_start()
+            return
         if self.pending_year is not None:self.pending_year=None;self.fetch_timer.start(0)
         elif self.retry_insights:self.fetch_timer.start(1000*getattr(self.read_worker,'retry_after',15))
         self.refresh_launch()
@@ -220,7 +231,9 @@ class GameWindow(QDialog):
         item=self.table.item(row,col)
         if item:self.owner.call('copy',text=item.data(Qt.UserRole))
     def start(self):
-        if self.starting or self.package_busy:return
+        if (self.closing or self.starting or self.package_busy or not self.launch.isEnabled()
+                or self.owner.game_page or self.owner.game_window is not self):
+            return
         if self.package_mode and self.launch.isEnabled():
             if self.entry_worker:self.entry_worker.stop.set()
             self.package_busy=True;self.package_progress_bar.setFormat(tr('ダウンロード中 %p%'));self.package_progress_bar.setValue(0);self.package_progress_bar.show()
@@ -231,34 +244,88 @@ class GameWindow(QDialog):
             self.refresh_launch()
             return
         self.starting = True
+        self.launch_phase = 'waiting'
+        self.show_starting()
         self.fetch_timer.stop()
         for worker in (self.read_worker, self.entry_worker):
             if worker and worker.isRunning():
-                worker.finished.connect(self.queue_start, Qt.ConnectionType.SingleShotConnection)
                 worker.stop.set()
-        self.refresh_launch()
         self.queue_start()
 
+    def show_starting(self):
+        self.launch.setEnabled(False)
+        self.launch.setText(tr('ゲームを起動しています…'))
+        self.launch_status.setText(tr('ゲームデータを確認しています。しばらくお待ちください。')
+                                   if self.launch_phase == 'checking'
+                                   else tr('ゲームを起動しています。お待ちください。'))
+        self.launch_status.show()
+
     def queue_start(self):
-        if (not self.closing and self.starting
-                and not any(worker and worker.isRunning() for worker in (self.read_worker, self.entry_worker))):
-            self.game_start_timer.start(0)
+        # Both readers can finish in the same event loop turn.
+        if (self.closing or self.launch_phase != 'waiting' or self.game_start_timer.isActive()
+                or any(w and w.isRunning() for w in (self.read_worker, self.entry_worker, self.package_worker))):
+            return
+        self.game_start_timer.start(0)
+
+    def make_start_worker(self):
+        return None  # Built-in game.
+
+    def launch_allowed(self):
+        return (not self.closing and self.owner.game_window is self and not self.owner.game_page
+                and self.allowed(during_start=True))
 
     def continue_start(self):
-        if self.closing or not self.starting:
+        if self.closing or self.launch_phase != 'waiting':
             return
-        self.starting = False
-        if self.allowed():
-            # The sound dialog can run a nested event loop.
-            self.starting = True
-            self.owner.start_game({**self.values, '_recover_only': self.recoverable})
-            from shiboken6 import isValid
-            if not isValid(self) or self.owner.game_page:
+        if not self.launch_allowed():
+            self.reset_launch()
+            return
+        self.launch_phase = 'checking'
+        self.show_starting()
+        try:
+            self.verify_worker = self.make_start_worker()
+            if self.verify_worker:
+                self.verify_worker.finished.connect(self.open_checked_game)
+                self.verify_worker.start()
                 return
-            self.starting = False
-        if not self.closing:
-            self.resume_entry_checks()
-            self.refresh_launch()
+        except Exception:
+            self.reset_launch()
+            self.owner.information(tr('ゲーム'), tr('ゲームデータを確認してください。'))
+            return
+        self.open_checked_game()
+
+    def open_checked_game(self):
+        if self.closing:
+            self.close_timer.start(0)
+            return
+        if self.launch_phase != 'checking':
+            return
+        # Keep the gate closed through nested event loops (sound consent etc.).
+        self.launch_phase = 'opening'
+        from shiboken6 import isValid
+        try:
+            if not self.launch_allowed():
+                return
+            worker = self.verify_worker
+            if worker and not worker.matches(self):
+                return
+            if worker and not worker.package:
+                self.owner.information(tr('ゲームデータを確認してください'), worker.error_code)
+                return
+            self.show_starting()
+            self.owner.start_game({**self.values, '_recover_only': self.recoverable})
+        finally:
+            if isValid(self) and not self.closing and self.owner.game_window is self:
+                self.reset_launch()
+
+    def reset_launch(self):
+        if self.verify_worker:
+            self.verify_worker.deleteLater()
+            self.verify_worker = None
+        self.launch_phase = None
+        self.starting = False
+        self.resume_entry_checks()
+        self.refresh_launch()
 
     def resume_entry_checks(self):
         self.start_entry()
@@ -338,14 +405,28 @@ class GameWindow(QDialog):
     def detach_notices(self,*_):
         self.entry_timer.stop()
         if self.entry_worker:self.entry_worker.stop.set()
+    def reject(self):
+        # Escape normally skips closeEvent and could destroy a running QThread.
+        if not self.closing:
+            self.close()
+        elif not any(w and w.isRunning() for w in self.workers()):
+            super().reject()
+
+    def workers(self):
+        return self.read_worker, self.entry_worker, self.package_worker, self.verify_worker
+
     def closeEvent(self,event):
         self.closing=True
+        self.launch.setEnabled(False)
         self.package_start_timer.stop();self.fetch_timer.stop()
         if hasattr(self,'game_start_timer'):self.game_start_timer.stop()
         waiting=False
-        for worker in (self.read_worker,self.entry_worker,self.package_worker):
+        for worker in self.workers():
             if worker and worker.isRunning():worker.stop.set();waiting=True
-        if waiting:event.ignore();return
+        if waiting:
+            self.launch.setText(tr('終了処理中…'))
+            event.ignore()
+            return
         self.entry_timer.stop()
         super().closeEvent(event)
 

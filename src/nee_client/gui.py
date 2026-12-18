@@ -195,6 +195,14 @@ class Window(RefreshView,QMainWindow):
    model.save_settings(settings);self.controller.settings=settings;self.restart_requested=True;self.close()
   except Exception:self.restart_requested=False;self.information('再設定','言語設定を保存できませんでした。')
  def start_game(self,game):
+  if self.game_page or getattr(self, '_opening_game', False) or self._closing_game:
+   return
+  self._opening_game=True
+  try:
+   return self._start_game_once(game)
+  finally:
+   self._opening_game=False
+ def _start_game_once(self,game):
   from .game_catalogue import preview
   if preview((game or {}).get('app_id') or (game or {}).get('game_id'),self.controller.environment):
    from .blank_runtime import start_blank
@@ -221,7 +229,9 @@ class Window(RefreshView,QMainWindow):
     if not game.get('_recover_only'):return self.information(tr('ゲーム'),tr('ゲームデータを確認してください。'))
    if not package and not game.get('_recover_only'):return self.information(tr('ゲーム'),tr('ゲームデータをダウンロードしてください。'))
   from .slot_menu import ask_sound
+  window=self.game_window
   if not optional and not ask_sound(self):return
+  if self._closing_game or self.game_window is not window or (window and window.closing):return
   try:self.controller.pause_for_game(recovery=bool(game.get('_recover_only')))
   except Exception:return self.information(tr('ゲーム'),tr('処理と未確定結果を確認してから開始してください。'))
   game=dict(game or {});game.setdefault('name','NEE Slots');game.setdefault('version','');game.setdefault('game_id','1')
@@ -341,7 +351,11 @@ class Window(RefreshView,QMainWindow):
   env=self.controller.environment;self.game_worker=SlotWorker(env,self.controller.settings['networks'][env],self.controller.wallet,aid,self,**kwargs);self.game_worker.close_only=True;self.game_page.worker=self.game_worker;self.game_page.begin_close()
   self.game_worker.state.connect(self.game_runtime_state);self.game_worker.finished.connect(self.game_worker_finished);self.game_worker.start()
  def restore_wallet(self):
-  if not self.game_page:return
+  if not self.game_page or getattr(self,'_restoring_game',False):return
+  self._restoring_game=True
+  try:self._restore_wallet_once()
+  finally:self._restoring_game=False
+ def _restore_wallet_once(self):
   if hasattr(self.game_page,'stop_audio'):self.game_page.stop_audio()
   self._game_return_pending=False;self.game_watch.stop();self.game_watch.deleteLater()
   self.central_stack.setCurrentIndex(0);self.central_stack.removeWidget(self.game_host);self.game_host.deleteLater();self.game_page=None
@@ -654,6 +668,7 @@ class Window(RefreshView,QMainWindow):
   from .manager_ui import ManagerDialog
   self.close_sheet();d=ManagerDialog(self,mode);self.manager_window=d;d.finished.connect(lambda:setattr(self,'manager_window',None));d.show();return d
  def game_dialog(self,game=None):
+  if self.game_page or getattr(self, '_opening_game', False) or self._closing_game:return
   if self.game_window:
    self.game_window.raise_();self.game_window.activateWindow();return self.game_window
   from .game_catalogue import preview
@@ -802,6 +817,8 @@ def main(root):
  from .startup import Startup
  from .window_guard import install as install_guard
  app=QApplication.instance() or QApplication([]);app.setApplicationName('NeeLightChainClient');app.setFont(QFont('Segoe UI',10));model.BASE.mkdir(parents=True,exist_ok=True)
+ from nee_client.appearance import install_light_palette
+ install_light_palette(app)
  app.setQuitOnLastWindowClosed(False);guard=install_guard(app)
  if updater.recover_update():return 0
  lock=QLockFile(str(model.BASE/'client-app.lock'));lock.setStaleLockTime(0)

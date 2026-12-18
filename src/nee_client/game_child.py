@@ -128,6 +128,8 @@ class Host(QMainWindow):
 def main(root,args):
     require(len(args)==2 and re.fullmatch('[0-9]{1,5}',args[0]) and 0<int(args[0])<65536 and re.fullmatch('[0-9a-f]{64}',args[1]),'GAME_HOST_ARGUMENTS')
     app=QApplication.instance() or QApplication([]);app.setWindowIcon(QIcon(str(Path(root)/'assets/client.ico')));socket=QTcpSocket();buffer=bytearray()
+    from nee_client.appearance import install_light_palette
+    install_light_palette(app)
     def send(value):socket.write(encode(value));socket.flush()
     host=Host(root,socket,send)
     def fail(error=None):

@@ -27,7 +27,7 @@ QPushButton[primary="true"] {background:#ffdb49;border-color:#ffdb49;}
 QPushButton[primary="true"]:hover {background:#ffe578;}
 QPushButton[primary="true"]:disabled {background:#f5edbd;color:#b5ac7b;border-color:#f5edbd;}
 QPushButton[flatLink="true"] {background:transparent;border:0;text-align:left;padding:4px 0;color:#657b9d;}
-QLineEdit,QPlainTextEdit,QComboBox {background:white;border:1px solid #d7e1ef;border-radius:5px;padding:9px;selection-background-color:#ffdb49;}
+QLineEdit,QPlainTextEdit,QComboBox {background:white;border:1px solid #d7e1ef;border-radius:5px;padding:9px;selection-background-color:#ffdb49;selection-color:#18243c;}
 QLineEdit:focus,QPlainTextEdit:focus,QComboBox:focus {border-color:#b99a32;}
 QMenuBar {background:white;border-bottom:1px solid #d7e1ef;padding:5px 12px;}
 QMenuBar::item {padding:6px 10px;background:transparent;}
@@ -39,6 +39,19 @@ QTabBar::tab {padding:21px 22px;background:white;border-bottom:3px solid transpa
 QTabBar::tab:selected {border-bottom:3px solid #ffdb49;color:#18243c;}
 QTabBar::tab:!selected {color:#657b9d;}
 QScrollArea {border:0;background:transparent;}
+QScrollArea > QWidget > QWidget, QWidget#game-information-column {background:#ffffff;}
+QAbstractItemView,QTextEdit,QAbstractSpinBox,QTabWidget::pane {
+ background:#ffffff;color:#18243c;alternate-background-color:#f2f5f8;
+ selection-background-color:#ffdb49;selection-color:#18243c;
+}
+QTableView {gridline-color:#d7e1ef;}
+QHeaderView,QHeaderView::section,QTableCornerButton::section {
+ background:#f2f5f8;color:#18243c;
+}
+QHeaderView::section {border:1px solid #d7e1ef;padding:3px;}
+QToolTip {background:#ffffff;color:#18243c;border:1px solid #d7e1ef;}
+QProgressBar {background:#ffffff;color:#18243c;border:1px solid #d7e1ef;text-align:center;}
+QProgressBar::chunk {background:#ffdb49;}
 QScrollBar:vertical {width:10px;background:#f2f5f8;}
 QScrollBar::handle:vertical {background:#bac6d5;min-height:25px;border-radius:4px;}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0;}

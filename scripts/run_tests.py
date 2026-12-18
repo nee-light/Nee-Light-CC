@@ -36,7 +36,20 @@ def run_suite(suite, stream=None):
 
 def main():
     sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'vendor'), str(ROOT / 'tests')]
-    return run_suite(unittest.defaultTestLoader.discover(str(ROOT / 'tests')))
+    import httpx
+    from unittest.mock import patch
+
+    def offline(transport, request):
+        raise httpx.ConnectError('Live HTTP disabled in Client tests', request=request)
+
+    # Explicit MockTransport fixtures continue to work. Background GUI timers
+    # must never contact the configured RPC or production endpoints in tests.
+    with (patch.object(httpx.HTTPTransport, 'handle_request', offline),
+          patch('nee_client.game_dates.GameDates.refresh', return_value=None),
+          patch('nee_client.game_languages.CardVersions.refresh', return_value=None),
+          patch('PySide6.QtNetwork.QNetworkAccessManager.get',
+                side_effect=AssertionError('Live Qt HTTP disabled in Client tests'))):
+        return run_suite(unittest.defaultTestLoader.discover(str(ROOT / 'tests')))
 
 
 if __name__ == '__main__':
