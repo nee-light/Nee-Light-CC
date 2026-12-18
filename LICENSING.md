@@ -2,7 +2,7 @@
 
 共通方針 / Common policy: 2026-11-12
 
-Copyright (c) 2026 Hiroshi Tanaka (JH1HST)
+Copyright (c) 2026 Hiroshi Tanaka
 
 NEETCOIN Project
 
